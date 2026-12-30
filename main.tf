@@ -29,6 +29,16 @@ resource "aws_instance" "web_server" {
   key_name               = aws_key_pair.ssh-keypair.key_name
   vpc_security_group_ids = [aws_security_group.web_sg.id]
   tags                   = { Name = var.instance_name }
+
+  # install apache web server and start a splash page 
+  user_data = <<-EOF
+    #!/bin/bash
+    apt-get update -y
+    apt-get install -y apache2
+    systemctl start apache2
+    systemctl enable apache2
+    echo "<h1>Hello, you are connected</h1>" > /var/www/html/index.html
+  EOF
 }
 
 #Create a AWS security group to access the resource via ssh
